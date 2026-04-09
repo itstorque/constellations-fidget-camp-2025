@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constellation Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        h1, label {
+            color: #CCFF33; /* #FFD700; /* Gold color for headings and labels */
+        }
+        #constellation-name, #constellation-myth, #latest-details {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            max-width: 60ch; 
+        }
+        #constellation-name {
+            font-size: 2em;
+            padding-bottom: 0.5em;
+            color: #CCFF33;
+        }
+        #constellation-myth {
+            display: none;
+            max-height: 30vh; /* Limit height to 30% of the viewport */
+            overflow-y: auto; /* Enable vertical scrolling */
+            padding: 10px; /* Add padding for better readability */
+            scrollbar-width: thin; /* Thin scrollbar for modern browsers */
+        }
+        #constellation-myth::-webkit-scrollbar {
+            width: 8px; /* Width of vertical scrollbar */
+        }
+        #constellation-myth::-webkit-scrollbar-thumb {
+            background-color: #CCFF33; /* Scrollbar thumb color */
+            border-radius: 5px; /* Rounded corners for scrollbar thumb */
+        }
+        #constellation-myth::-webkit-scrollbar-track {
+            background-color: rgba(255, 255, 255, 0.1); /* Scrollbar track color */
+        }
+        #latest-details {
+            padding: 10px;
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        textarea {
+            width: 80%;
+            margin-bottom: 10px;
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #CCFF33;
+            color: #000;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #b4dd38; /* Orange hover effect */
+        }
+        #create-banner {
+            color: #CCFF33;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+        }
+        #constellation-list {
+            margin-top: 20px;
+            text-align: center;
+            display: flex; /* Use flex layout */
+            flex-wrap: wrap; /* Allow wrapping */
+            overflow-y: auto; /* Enable vertical scrolling */
+            overflow-x: hidden; /* Disable horizontal scrolling */
+            /* max-height: 50vh; Limit height to half the viewport */
+            padding: 10px; /* Add padding for better spacing */
+            scrollbar-width: thin; /* Thin scrollbar for modern browsers */
+            max-width: 80ch;
+            padding-bottom: 3em; 
+        }
+        #constellation-list::-webkit-scrollbar {
+            width: 8px; /* Width of vertical scrollbar */
+        }
+        #constellation-list::-webkit-scrollbar-thumb {
+            background-color: #CCFF33; /* Scrollbar thumb color */
+            border-radius: 5px; /* Rounded corners for scrollbar thumb */
+        }
+        #constellation-list::-webkit-scrollbar-track {
+            background-color: rgba(255, 255, 255, 0.1); /* Scrollbar track color */
+        }
+        #constellation-list a {
+            display: inline-block; /* Ensure links are inline-block for wrapping */
+            margin: 10px; /* Add spacing between links */
+            color: #CCFF33;
+            text-decoration: none;
+            border-radius: 5px;
+            background-color: rgba(204, 255, 51, 0.1);
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        #constellation-list a:hover {
+            background-color: rgba(204, 255, 51, 0.2); /* Slightly darker hover effect */
+        }
+        #particles-js {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        @media (max-width: 768px) {
+            textarea {
+                font-size: 1em;
+            }
+            button {
+                font-size: 1em;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    <h1 id="tracker-title">Constellation Tracker</h1>
+    <div id="create-banner">Create Your Constellation</div>
+    <div id="constellation-name" style="display: none; font-size: 2em; color: #CCFF33;"></div>
+    <div id="constellation-myth"></div>
+    <div id="latest-details" style="display: none;"></div>
+    <div id="input-fields" style="display: none; max-width: 60ch; width: 80vw; margin: 0 auto; text-align: left;">
+        <label for="new-name" style="display: block; margin-bottom: 10px;">Name of your constellation:</label>
+        <textarea id="new-name" placeholder="Enter the name" style="display: block; width: 90%;"></textarea>
+        <br/><br/>
+        <label for="new-myth" style="display: block; margin-bottom: 10px;">Myth of your constellation:</label>
+        <textarea id="new-myth" placeholder="Enter the myth" style="display: block; width: 90%;"></textarea>
+        <div style="text-align: right; margin-top: 20px;">
+            <p style="color: #ff4444; font-size: 0.9em; margin-bottom: 10px; font-weight: bold;">[SUBMISSIONS CLOSED]</p>
+            <button disabled style="background-color: #555; cursor: not-allowed;">Submit Details</button>
+        </div>
+    </div>
+    </div>
+    <div id="constellation-list" style="display: none;"></div>
+    
+    <!-- Posterity Section -->
+    <div style="margin-top: 40px; border-top: 1px solid rgba(204, 255, 51, 0.3); padding-top: 20px; text-align: center; width: 80%; max-width: 60ch;">
+        <button id="toggle-form-btn" onclick="toggleFormPosterity()" style="background-color: rgba(204, 255, 51, 0.2); color: #CCFF33; border: 1px solid #CCFF33;">View Original Submission Form (Posterity)</button>
+        <p style="color: #888; font-size: 0.8em; margin-top: 10px;">Note: The server-side backend has been retired. Submissions are now closed.</p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS("particles-js", {
+            particles: {
+                number: {
+                    value: 80,
+                    density: {
+                        enable: true,
+                        value_area: 800
+                    }
+                },
+                color: {
+                    value: "#ffffff"
+                },
+                shape: {
+                    type: "circle",
+                    stroke: {
+                        width: 0,
+                        color: "#000000"
+                    },
+                    polygon: {
+                        nb_sides: 5
+                    },
+                    image: {
+                        src: "img/github.svg",
+                        width: 100,
+                        height: 100
+                    }
+                },
+                opacity: {
+                    value: 0.5,
+                    random: false,
+                    anim: {
+                        enable: false,
+                        speed: 0,
+                        opacity_min: 0.1,
+                        sync: false
+                    }
+                },
+                size: {
+                    value: 3,
+                    random: true,
+                    anim: {
+                        enable: false,
+                        speed: 0,
+                        size_min: 0.1,
+                        sync: false
+                    }
+                },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#ffffff",
+                    opacity: 0.4,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 0,
+                    direction: "none",
+                    random: false,
+                    straight: false,
+                    out_mode: "out",
+                    bounce: false,
+                    attract: {
+                        enable: false,
+                        rotateX: 600,
+                        rotateY: 1200
+                    }
+                }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: {
+                    onhover: {
+                        enable: false,
+                        mode: "repulse"
+                    },
+                    onclick: {
+                        enable: false,
+                        mode: "push"
+                    },
+                    resize: true
+                },
+                modes: {
+                    grab: {
+                        distance: 400,
+                        line_linked: {
+                            opacity: 1
+                        }
+                    },
+                    bubble: {
+                        distance: 400,
+                        size: 40,
+                        duration: 2,
+                        opacity: 8,
+                        speed: 3
+                    },
+                    repulse: {
+                        distance: 200,
+                        duration: 0.4
+                    },
+                    push: {
+                        particles_nb: 4
+                    },
+                    remove: {
+                        particles_nb: 2
+                    }
+                }
+            },
+            retina_detect: true
+        });
+
+        let allConstellations = {};
+
+        async function loadConstellations() {
+            if (Object.keys(allConstellations).length === 0) {
+                const response = await fetch('data.json');
+                allConstellations = await response.json();
+            }
+            
+            const constellations = Object.entries(allConstellations)
+                .filter(([id]) => !id.startsWith('deleted_'))
+                .map(([id, data]) => ({ id, ...data }));
+
+            const constellationListDiv = document.getElementById('constellation-list');
+            constellationListDiv.style.display = 'block';
+            constellationListDiv.innerHTML = '';
+
+            for (const { id, name } of constellations) {
+                const constellationLink = document.createElement('a');
+                constellationLink.href = `?constellationId=${id}`;
+                constellationLink.textContent = name;
+                constellationListDiv.appendChild(constellationLink);
+            }
+        }
+
+        async function loadConstellation() {
+            const constellationId = new URLSearchParams(window.location.search).get('constellationId');
+            if (!constellationId) {
+                document.getElementById('tracker-title').style.display = 'block';
+                loadConstellations();
+                return;
+            }
+            document.getElementById('tracker-title').style.display = 'none';
+
+            if (Object.keys(allConstellations).length === 0) {
+                const response = await fetch('data.json');
+                allConstellations = await response.json();
+            }
+
+            const data = allConstellations[constellationId];
+            if (!data) {
+                document.getElementById('create-banner').style.display = 'block';
+                document.getElementById('input-fields').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('create-banner').style.display = 'none';
+            document.getElementById('constellation-name').style.display = 'block';
+            document.getElementById('constellation-myth').style.display = 'block';
+            document.getElementById('latest-details').style.display = 'block';
+            document.getElementById('constellation-name').textContent = data.name;
+            document.getElementById('constellation-myth').textContent = `Myth: ${data.myth}`;
+            document.getElementById('latest-details').textContent = `Last updated: ${new Date(data.timestamp).toLocaleString()}`;
+        }
+
+        function submitDetails() {
+            alert('Submissions are closed. This project has been migrated to a static archive.');
+        }
+
+        function toggleFormPosterity() {
+            const fields = document.getElementById('input-fields');
+            const banner = document.getElementById('create-banner');
+            const btn = document.getElementById('toggle-form-btn');
+            
+            if (fields.style.display === 'none') {
+                fields.style.display = 'block';
+                banner.style.display = 'block';
+                btn.textContent = 'Hide Submission Form';
+                fields.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                fields.style.display = 'none';
+                banner.style.display = 'none';
+                btn.textContent = 'View Original Submission Form (Posterity)';
+            }
+        }
+
+        loadConstellation();
+    </script>
+</body>
+</html>

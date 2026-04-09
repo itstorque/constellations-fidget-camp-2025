@@ -153,11 +153,18 @@
         <label for="new-myth" style="display: block; margin-bottom: 10px;">Myth of your constellation:</label>
         <textarea id="new-myth" placeholder="Enter the myth" style="display: block; width: 90%;"></textarea>
         <div style="text-align: right; margin-top: 20px;">
-            <button onclick="submitDetails()">Submit Details</button>
+            <p style="color: #ff4444; font-size: 0.9em; margin-bottom: 10px; font-weight: bold;">[SUBMISSIONS CLOSED]</p>
+            <button disabled style="background-color: #555; cursor: not-allowed;">Submit Details</button>
         </div>
     </div>
     </div>
     <div id="constellation-list" style="display: none;"></div>
+    
+    <!-- Posterity Section -->
+    <div style="margin-top: 40px; border-top: 1px solid rgba(204, 255, 51, 0.3); padding-top: 20px; text-align: center; width: 80%; max-width: 60ch;">
+        <button id="toggle-form-btn" onclick="toggleFormPosterity()" style="background-color: rgba(204, 255, 51, 0.2); color: #CCFF33; border: 1px solid #CCFF33;">View Original Submission Form (Posterity)</button>
+        <p style="color: #888; font-size: 0.8em; margin-top: 10px;">Note: The server-side backend has been retired. Submissions are now closed.</p>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script>
@@ -272,9 +279,18 @@
             retina_detect: true
         });
 
+        let allConstellations = {};
+
         async function loadConstellations() {
-            const response = await fetch('/api/constellations/all');
-            const constellations = await response.json();
+            if (Object.keys(allConstellations).length === 0) {
+                const response = await fetch('data.json');
+                allConstellations = await response.json();
+            }
+            
+            const constellations = Object.entries(allConstellations)
+                .filter(([id]) => !id.startsWith('deleted_'))
+                .map(([id, data]) => ({ id, ...data }));
+
             const constellationListDiv = document.getElementById('constellation-list');
             constellationListDiv.style.display = 'block';
             constellationListDiv.innerHTML = '';
@@ -283,14 +299,6 @@
                 const constellationLink = document.createElement('a');
                 constellationLink.href = `?constellationId=${id}`;
                 constellationLink.textContent = name;
-                constellationLink.style.display = 'inline-block';
-                constellationLink.style.margin = '0.4em 0.4em';
-                constellationLink.style.color = '#CCFF33';
-                constellationLink.style.textDecoration = 'none';
-                constellationLink.style.borderRadius = '5px';
-                constellationLink.style.backgroundColor = 'rgba(204, 255, 51, 0.1)';
-                constellationLink.style.padding = '10px 20px';
-                constellationLink.style.cursor = 'pointer';
                 constellationListDiv.appendChild(constellationLink);
             }
         }
@@ -304,14 +312,18 @@
             }
             document.getElementById('tracker-title').style.display = 'none';
 
-            const response = await fetch(`/api/constellations/${constellationId}`);
-            if (response.status === 404) {
+            if (Object.keys(allConstellations).length === 0) {
+                const response = await fetch('data.json');
+                allConstellations = await response.json();
+            }
+
+            const data = allConstellations[constellationId];
+            if (!data) {
                 document.getElementById('create-banner').style.display = 'block';
                 document.getElementById('input-fields').style.display = 'block';
                 return;
             }
 
-            const data = await response.json();
             document.getElementById('create-banner').style.display = 'none';
             document.getElementById('constellation-name').style.display = 'block';
             document.getElementById('constellation-myth').style.display = 'block';
@@ -321,24 +333,24 @@
             document.getElementById('latest-details').textContent = `Last updated: ${new Date(data.timestamp).toLocaleString()}`;
         }
 
-        async function submitDetails() {
-            const constellationId = new URLSearchParams(window.location.search).get('constellationId');
-            const newName = document.getElementById('new-name').value;
-            const newMyth = document.getElementById('new-myth').value;
-            if (newName && newMyth) {
-                const response = await fetch(`/api/constellations/${constellationId}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ name: newName, myth: newMyth }),
-                });
-                if (response.ok) {
-                    document.getElementById('new-name').value = '';
-                    document.getElementById('new-myth').value = '';
-                    document.getElementById('input-fields').style.display = 'none'; // Hide the form
-                    loadConstellation();
-                }
+        function submitDetails() {
+            alert('Submissions are closed. This project has been migrated to a static archive.');
+        }
+
+        function toggleFormPosterity() {
+            const fields = document.getElementById('input-fields');
+            const banner = document.getElementById('create-banner');
+            const btn = document.getElementById('toggle-form-btn');
+            
+            if (fields.style.display === 'none') {
+                fields.style.display = 'block';
+                banner.style.display = 'block';
+                btn.textContent = 'Hide Submission Form';
+                fields.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                fields.style.display = 'none';
+                banner.style.display = 'none';
+                btn.textContent = 'View Original Submission Form (Posterity)';
             }
         }
 

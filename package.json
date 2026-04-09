@@ -4,10 +4,8 @@
     "description": "A simple Q&A site",
     "main": "server.js",
     "scripts": {
-      "start": "node server.js"
+      "start": "node build.js && npx serve dist",
+      "build": "node build.js"
     },
-    "dependencies": {
-      "express": "^4.17.1",
-      "body-parser": "^1.19.0"
-    }
+    "dependencies": {}
   }
