@@ -21,10 +21,21 @@ fs.readdirSync(PUBLIC_DIR).forEach(file => {
 
 // Process and copy data
 if (fs.existsSync(DATA_FILE)) {
-    const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-    // We could filter or transform data here if needed
-    fs.writeFileSync(path.join(DIST_DIR, 'data.json'), JSON.stringify(data, null, 2));
-    console.log('Processed constellation_data.json into dist/data.json');
+    const rawData = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    let dataMap = {};
+    
+    if (Array.isArray(rawData)) {
+        rawData.forEach(item => {
+            if (item && item.id) {
+                dataMap[item.id] = item;
+            }
+        });
+    } else {
+        dataMap = rawData;
+    }
+
+    fs.writeFileSync(path.join(DIST_DIR, 'data.json'), JSON.stringify(dataMap, null, 2));
+    console.log(`Processed ${Array.isArray(rawData) ? rawData.length : 'object'} constellations into dist/data.json`);
 } else {
     console.error('constellation_data.json not found!');
     fs.writeFileSync(path.join(DIST_DIR, 'data.json'), '{}');

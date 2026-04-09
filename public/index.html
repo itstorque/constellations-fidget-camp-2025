@@ -146,6 +146,9 @@
     <div id="constellation-name" style="display: none; font-size: 2em; color: #CCFF33;"></div>
     <div id="constellation-myth"></div>
     <div id="latest-details" style="display: none;"></div>
+    <div id="back-button-container" style="display: none; margin-bottom: 20px;">
+        <button onclick="goBack()" style="background-color: transparent; color: #CCFF33; border: 1px solid #CCFF33;">← Back to All Constellations</button>
+    </div>
     <div id="input-fields" style="display: none; max-width: 60ch; width: 80vw; margin: 0 auto; text-align: left;">
         <label for="new-name" style="display: block; margin-bottom: 10px;">Name of your constellation:</label>
         <textarea id="new-name" placeholder="Enter the name" style="display: block; width: 90%;"></textarea>
@@ -297,25 +300,32 @@
 
             for (const { id, name } of constellations) {
                 const constellationLink = document.createElement('a');
-                constellationLink.href = `?constellationId=${id}`;
+                constellationLink.href = `?constellationId=${encodeURIComponent(id)}`;
                 constellationLink.textContent = name;
                 constellationListDiv.appendChild(constellationLink);
             }
+        }
+
+        function goBack() {
+            window.location.search = '';
         }
 
         async function loadConstellation() {
             const constellationId = new URLSearchParams(window.location.search).get('constellationId');
             if (!constellationId) {
                 document.getElementById('tracker-title').style.display = 'block';
+                document.getElementById('back-button-container').style.display = 'none';
                 loadConstellations();
                 return;
             }
             document.getElementById('tracker-title').style.display = 'none';
+            document.getElementById('back-button-container').style.display = 'block';
 
             if (Object.keys(allConstellations).length === 0) {
                 const response = await fetch('data.json');
                 allConstellations = await response.json();
             }
+            // ...
 
             const data = allConstellations[constellationId];
             if (!data) {
